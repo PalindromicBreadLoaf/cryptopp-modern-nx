@@ -1163,7 +1163,16 @@ inline bool CPU_QuerySM4()
 
 void DetectArmFeatures()
 {
-#ifndef CRYPTOPP_DISABLE_ASM
+#if defined(__SWITCH__)
+	// Horizon does not expose any runtime probes, however, all Switch systems have identical features.
+	g_hasARMv7 = true;
+	g_hasNEON = true;
+	g_hasCRC32 = true;
+	g_hasPMULL = true;
+	g_hasAES = true;
+	g_hasSHA1 = true;
+	g_hasSHA2 = true;
+#elif !defined(CRYPTOPP_DISABLE_ASM)
 
 	// The CPU_ProbeXXX's return false for OSes which
 	// can't tolerate SIGILL-based probes
@@ -1189,8 +1198,7 @@ void DetectArmFeatures()
 
 	if (g_cacheLineSize == 0)
 		g_cacheLineSize = CRYPTOPP_L1_CACHE_LINE_SIZE;
-
-#endif  // CRYPTOPP_DISABLE_ASM
+#endif
 
 	*const_cast<volatile bool*>(&g_ArmDetectionDone) = true;
 }
